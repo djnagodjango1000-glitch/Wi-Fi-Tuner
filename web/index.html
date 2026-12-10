@@ -7,6 +7,7 @@
   <title>Wi-Fi Tuner | Archer AX23V</title>
   <link rel="stylesheet" href="/assets/app.css">
   <script src="/assets/common.js" defer></script>
+  <script src="/assets/recommendation.js" defer></script>
   <script src="/assets/dashboard.js" defer></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
       <nav class="nav-links" aria-label="メイン">
         <a href="#overview" data-view="overview" aria-current="page"><span class="nav-icon icon-grid" aria-hidden="true"></span>概要</a>
         <a href="#measure" data-view="measure"><span class="nav-icon icon-wave" aria-hidden="true">↗</span>端末測定</a>
+        <a href="#recommend" data-view="recommend"><span class="nav-icon" aria-hidden="true">✓</span>おすすめ設定</a>
         <a href="#tune" data-view="tune"><span class="nav-icon icon-sliders" aria-hidden="true"><i></i></span>設定ガイド</a>
         <a href="#history" data-view="history"><span class="nav-icon icon-clock" aria-hidden="true"></span>測定履歴</a>
       </nav>
@@ -83,7 +85,7 @@
               <li><span>2</span><div><strong>設定を一つ変える</strong><p>接続帯域やチャネル幅など、試す項目を一つ選びます。</p></div></li>
               <li><span>3</span><div><strong>同じ条件で測り直す</strong><p>測定履歴で前後を並べて確認します。</p></div></li>
             </ol>
-            <a class="text-link" href="#tune">設定ガイドを見る <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="#recommend">おすすめ設定を見る <span aria-hidden="true">→</span></a>
           </article>
           <article class="card panel">
             <div class="panel-heading"><span class="mini-icon blue" aria-hidden="true">▤</span><div><h2>ネットワーク環境</h2><p>今回の構成</p></div></div>
@@ -125,12 +127,48 @@
               <li><span>2</span><div><strong>端末と場所を入力</strong><p>前後で同じ場所名を入力し、帯域と変更内容も記録します。</p></div></li>
               <li><span>3</span><div><strong>履歴で確認</strong><p>測定が終わると結果がPCに保存されます。</p></div></li>
             </ol>
-            <a class="text-link" href="#history">測定履歴へ <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="#recommend">おすすめ設定へ <span aria-hidden="true">→</span></a>
           </article>
         </div>
         <details class="card troubleshooting">
           <summary>端末からページを開けないとき</summary>
           <p>端末のブラウザのアドレス欄に <code>http://</code> から入力してください。ゲストWi-Fiや端末間通信の分離機能を使っている場合は、通常の自宅Wi-Fiに切り替えます。Windowsのファイアウォールで許可する場合は、自宅の接続をプライベートネットワークにし、Wi-Fi Tunerをプライベートネットワークのみに許可してください。PCのIPアドレスが変わった場合はアプリを再起動してください。</p>
+        </details>
+      </section>
+
+      <section id="recommend" class="view" aria-labelledby="recommend-title" hidden>
+        <div class="page-heading">
+          <h1 id="recommend-title">おすすめ設定</h1>
+          <p>同じ端末・場所で測った候補から、速度・応答時間・応答成功率を比べて選びます。</p>
+        </div>
+        <article class="card panel">
+          <div class="recommend-controls">
+            <label>端末・場所<select id="recommend-scope"><option value="">測定記録を選択</option></select></label>
+            <label>比較する帯域<select id="recommend-band"><option value="all">両方</option><option>2.4 GHz</option><option>5 GHz</option></select></label>
+            <label>重視する項目<select id="recommend-priority"><option value="balanced">バランス</option><option value="stable">安定性</option><option value="speed">速度</option></select></label>
+          </div>
+          <div class="recommend-result" aria-live="polite">
+            <h2 id="recommend-result-title">判定に必要な測定を確認</h2>
+            <p id="recommend-result-detail">端末測定でチャネルと帯域幅を記録してください。</p>
+          </div>
+          <p class="body-copy" id="recommend-next" hidden></p>
+          <div class="button-row compact">
+            <a class="button primary" href="#measure">端末測定へ <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="#tune">設定ガイドを見る</a>
+          </div>
+        </article>
+        <div id="recommend-table-section" hidden>
+          <div class="section-heading"><div><h2>候補ごとの測定結果</h2><p>各候補の直近3〜5回で比較します。速度と応答時間は測定ごとの中央値です。</p></div></div>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th scope="col">設定候補</th><th scope="col">測定回数</th><th scope="col">下り / 上り</th><th scope="col">応答の95%値</th><th scope="col">HTTP応答成功率</th><th scope="col">スコア</th></tr></thead>
+              <tbody id="recommend-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <details class="card troubleshooting">
+          <summary>判定のしくみ</summary>
+          <p>同じ端末・場所で、チャネルと帯域幅を指定した候補を各3回以上測ると順位が出ます。設定が「自動」の場合も候補として比較できます。スコアの上位2件の差が5点未満なら、差が小さいため再測定を案内します。時間帯や端末の位置が変わると、結果も変わることがあります。</p>
         </details>
       </section>
 

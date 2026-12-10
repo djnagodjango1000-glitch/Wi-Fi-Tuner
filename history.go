@@ -21,6 +21,8 @@ type measurement struct {
 	Device     string    `json:"device"`
 	Place      string    `json:"place"`
 	Band       string    `json:"band"`
+	Channel    string    `json:"channel,omitempty"`
+	Width      string    `json:"width,omitempty"`
 	Stage      string    `json:"stage"`
 	Note       string    `json:"note"`
 	Down       float64   `json:"down"`
@@ -35,12 +37,27 @@ func (m *measurement) validate() bool {
 	m.Note = strings.TrimSpace(m.Note)
 	return len(m.ID) == 32 && strings.Trim(m.ID, "0123456789abcdef") == "" &&
 		slices.Contains([]string{"Pixel 6a", "Fire HD 10", "その他"}, m.Device) &&
-		slices.Contains([]string{"2.4 GHz", "5 GHz", "不明"}, m.Band) &&
+		m.validWiFiSettings() &&
 		(m.Stage == "before" || m.Stage == "after") &&
 		m.Place != "" && validText(m.Place, 30) && validText(m.Note, 100) &&
 		m.Down > 0 && m.Down <= 100000 && m.Up > 0 && m.Up <= 100000 &&
 		m.Latency >= 0 && m.LatencyP95 >= m.Latency && m.LatencyP95 <= 5000 &&
 		m.Replies >= 1 && m.Replies <= 9
+}
+
+func (m measurement) validWiFiSettings() bool {
+	switch m.Band {
+	case "不明":
+		return m.Width == "" && m.Channel == ""
+	case "2.4 GHz":
+		return slices.Contains([]string{"", "auto", "20", "40"}, m.Width) &&
+			slices.Contains([]string{"", "auto", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"}, m.Channel)
+	case "5 GHz":
+		return slices.Contains([]string{"", "auto", "20", "40", "80"}, m.Width) &&
+			slices.Contains([]string{"", "auto", "36", "40", "44", "48", "52", "56", "60", "64", "100", "104", "108", "112", "116", "120", "124", "128", "132", "136", "140", "144"}, m.Channel)
+	default:
+		return false
+	}
 }
 
 func validText(value string, max int) bool {
@@ -148,9 +165,13 @@ func (h *measurementHistory) append(row measurement) (measurement, error) {
 func exampleHistory() []measurement {
 	now := time.Now().Truncate(time.Minute)
 	return []measurement{
-		{ID: "00000000000000000000000000000003", Time: now, Device: "Pixel 6a", Place: "リビング", Band: "5 GHz", Stage: "after", Note: "5 GHzをW52（36ch）、80 MHzに変更", Down: 422.8, Up: 267.4, Latency: 4.2, LatencyP95: 7.8, Replies: 9},
-		{ID: "00000000000000000000000000000002", Time: now.Add(-15 * time.Minute), Device: "Fire HD 10", Place: "寝室", Band: "2.4 GHz", Stage: "before", Note: "チャネル自動、20 MHz", Down: 82.6, Up: 62.4, Latency: 9.1, LatencyP95: 20.5, Replies: 9},
-		{ID: "00000000000000000000000000000001", Time: now.Add(-30 * time.Minute), Device: "Pixel 6a", Place: "リビング", Band: "5 GHz", Stage: "before", Note: "チャネル自動、80 MHz", Down: 318.5, Up: 218.9, Latency: 7.1, LatencyP95: 15.2, Replies: 9},
+		{ID: "00000000000000000000000000000007", Time: now, Device: "Pixel 6a", Place: "リビング", Band: "2.4 GHz", Channel: "6", Width: "20", Stage: "after", Down: 90.4, Up: 67.2, Latency: 5.2, LatencyP95: 7.8, Replies: 9},
+		{ID: "00000000000000000000000000000006", Time: now.Add(-time.Minute), Device: "Pixel 6a", Place: "リビング", Band: "2.4 GHz", Channel: "6", Width: "20", Stage: "after", Down: 93.5, Up: 64.4, Latency: 5.3, LatencyP95: 8.4, Replies: 9},
+		{ID: "00000000000000000000000000000005", Time: now.Add(-2 * time.Minute), Device: "Pixel 6a", Place: "リビング", Band: "2.4 GHz", Channel: "6", Width: "20", Stage: "after", Down: 86.8, Up: 66.7, Latency: 4.9, LatencyP95: 8.1, Replies: 9},
+		{ID: "00000000000000000000000000000004", Time: now.Add(-15 * time.Minute), Device: "Fire HD 10", Place: "寝室", Band: "2.4 GHz", Channel: "auto", Width: "20", Stage: "before", Down: 82.6, Up: 62.4, Latency: 9.1, LatencyP95: 20.5, Replies: 9},
+		{ID: "00000000000000000000000000000003", Time: now.Add(-28 * time.Minute), Device: "Pixel 6a", Place: "リビング", Band: "2.4 GHz", Channel: "6", Width: "40", Stage: "before", Down: 127.4, Up: 83.0, Latency: 9.7, LatencyP95: 27.8, Replies: 8},
+		{ID: "00000000000000000000000000000002", Time: now.Add(-29 * time.Minute), Device: "Pixel 6a", Place: "リビング", Band: "2.4 GHz", Channel: "6", Width: "40", Stage: "before", Down: 119.5, Up: 85.4, Latency: 9.1, LatencyP95: 24.1, Replies: 9},
+		{ID: "00000000000000000000000000000001", Time: now.Add(-30 * time.Minute), Device: "Pixel 6a", Place: "リビング", Band: "2.4 GHz", Channel: "6", Width: "40", Stage: "before", Down: 125.5, Up: 81.9, Latency: 7.1, LatencyP95: 22.2, Replies: 8},
 	}
 }
 

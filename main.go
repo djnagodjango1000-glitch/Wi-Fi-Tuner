@@ -197,6 +197,7 @@ func (a *application) routes(admin bool) http.Handler {
 	if admin {
 		addPage("/{$}", "index.html", "text/html; charset=utf-8")
 		addPage("/assets/dashboard.js", "dashboard.js", "text/javascript; charset=utf-8")
+		addPage("/assets/recommendation.js", "recommendation.js", "text/javascript; charset=utf-8")
 		router.HandleFunc("GET /api/profile", a.getProfile)
 		router.HandleFunc("GET /api/history", a.getHistory)
 		router.HandleFunc("GET /api/history.csv", a.exportHistory)
@@ -316,13 +317,20 @@ func (a *application) exportHistory(w http.ResponseWriter, r *http.Request) {
 	_, _ = io.WriteString(w, "\ufeff")
 	csvWriter := csv.NewWriter(w)
 	csvWriter.UseCRLF = true
-	_ = csvWriter.Write([]string{"日時", "端末", "場所", "区分", "帯域", "設定メモ", "下り (Mbps)", "上り (Mbps)", "応答時間の中央値 (ms)", "応答時間の95パーセンタイル (ms)", "応答成功回数"})
+	_ = csvWriter.Write([]string{"日時", "端末", "場所", "区分", "帯域", "設定メモ", "下り (Mbps)", "上り (Mbps)", "応答時間の中央値 (ms)", "応答時間の95パーセンタイル (ms)", "応答成功回数", "チャネル", "帯域幅 (MHz)"})
 	phases := map[string]string{"before": "変更前", "after": "変更後"}
 	for _, row := range a.history.list() {
 		_ = csvWriter.Write([]string{row.Time.Format(time.RFC3339), row.Device, csvText(row.Place), phases[row.Stage], row.Band, csvText(row.Note),
-			formatMeasurement(row.Down), formatMeasurement(row.Up), formatMeasurement(row.Latency), formatMeasurement(row.LatencyP95), strconv.Itoa(row.Replies)})
+			formatMeasurement(row.Down), formatMeasurement(row.Up), formatMeasurement(row.Latency), formatMeasurement(row.LatencyP95), strconv.Itoa(row.Replies), csvSetting(row.Channel), csvSetting(row.Width)})
 	}
 	csvWriter.Flush()
+}
+
+func csvSetting(value string) string {
+	if value == "auto" {
+		return "自動"
+	}
+	return value
 }
 
 func csvText(value string) string {

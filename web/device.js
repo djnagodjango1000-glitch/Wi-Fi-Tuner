@@ -6,6 +6,8 @@ let running = false;
 let saving = false;
 let lostFocus = false;
 let pendingResult;
+let trial = 1;
+let trialCount = 1;
 const latencyTrials = 9;
 const maxTransfers = 20;
 const transferTime = 2_800;
@@ -44,8 +46,8 @@ async function connect(input) {
 }
 
 function setProgress(text, value) {
-  $("progress-status").textContent = text;
-  $("progress-bar").value = value;
+  $("progress-status").textContent = trialCount === 1 ? text : `${trial}/${trialCount}回目 · ${text}`;
+  $("progress-bar").value = ((trial - 1) * 100 + value) / trialCount;
 }
 
 function deviceRequest(path, options = {}) {
@@ -148,6 +150,7 @@ async function save(result) {
     $("save-status").textContent = "PCの測定履歴に保存しました。";
     $("measurement-error").hidden = true;
     $("retry-save").hidden = true;
+    return true;
   } catch (error) {
     $("save-status").textContent = "PCへの保存を確認できません。";
     $("measurement-error").textContent = error.status === 401
@@ -155,11 +158,44 @@ async function save(result) {
       : "PCが起動しているか確認し、保存を再試行してください。";
     $("measurement-error").hidden = false;
     $("retry-save").hidden = false;
+    return false;
   } finally {
     saving = false;
     $("start-button").disabled = running;
     $("retry-save").disabled = false;
   }
+}
+
+function refreshRouterSettings(band, channel = "", width = "") {
+  const options = wifiOptions[band];
+  $("router-settings").hidden = !options;
+  for (const [id, values, previous, unit] of [
+    ["test-channel", options?.channels, channel, " ch"],
+    ["test-width", options?.widths, width, " MHz"],
+  ]) {
+    const select = $(id);
+    select.replaceChildren(new Option("未記録", ""));
+    for (const value of values || []) select.add(new Option(settingLabel(value, unit), value));
+    if (values?.includes(previous)) select.value = previous;
+  }
+  updateRepeatOption();
+}
+
+function updateRepeatOption() {
+  $("repeat-label").hidden = !$("test-channel").value || !$("test-width").value;
+}
+
+function restoreConditions() {
+  const fields = $("measure-form").elements;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("wifi-tuner-conditions"));
+    if (saved) {
+      for (const name of ["device", "place", "band", "stage"]) {
+        fields.namedItem(name).value = saved[name];
+      }
+      refreshRouterSettings(fields.namedItem("band").value, saved.channel, saved.width);
+    }
+  } catch {}
 }
 
 async function runMeasurement(event) {
@@ -173,6 +209,9 @@ async function runMeasurement(event) {
     $("measurement-error").hidden = false;
     return;
   }
+  const { device, place, band, channel, width, stage } = values;
+  try { sessionStorage.setItem("wifi-tuner-conditions", JSON.stringify({ device, place, band, channel, width, stage })); } catch {}
+  trialCount = channel && width && $("repeat-measurements").checked ? 3 : 1;
   running = true;
   lostFocus = false;
   pendingResult = undefined;
@@ -181,14 +220,32 @@ async function runMeasurement(event) {
   $("retry-save").hidden = true;
   $("result-card").hidden = true;
   $("measurement-progress").hidden = false;
+  let completed = 0;
   try {
-    const metrics = await collectResult();
-    setProgress("測定が終わりました。", 100);
-    showResult(metrics);
-    if (!demo) {
-      const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (value) => value.toString(16).padStart(2, "0")).join("");
-      pendingResult = { id, ...values, ...metrics };
-      await save(pendingResult);
+    for (trial = 1; trial <= trialCount; trial++) {
+      checkVisibility();
+      setProgress("測定を準備中…", 0);
+      const metrics = await collectResult();
+      const last = trial === trialCount;
+      if (last) showResult(metrics);
+      if (!demo) {
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (value) => value.toString(16).padStart(2, "0")).join("");
+        pendingResult = { id, ...values, ...metrics };
+        if (!(await save(pendingResult))) {
+          if (!last) {
+            showResult(metrics);
+            $("save-status").textContent = "PCへの保存を確認できません。";
+          }
+          if (completed) $("measurement-error").textContent += ` ${completed}回分は保存済みです。`;
+          break;
+        }
+      }
+      completed++;
+      if (last && trialCount > 1 && !demo) {
+        $("save-status").textContent = `${trialCount}回分をPCの測定履歴に保存しました。表示は最後の測定です。`;
+      }
+      setProgress("測定が終わりました。", 100);
+      if (!last) await sleep(900);
     }
   } catch (error) {
     $("measurement-error").textContent = error.status === 401
@@ -198,6 +255,7 @@ async function runMeasurement(event) {
         : error instanceof TypeError || error.name === "AbortError" || error.status
           ? "PCとの通信に失敗しました。Wi-Fi接続を確認して再試行してください。"
           : error.message;
+    if (completed && !demo) $("measurement-error").textContent += ` ${completed}回分は保存済みです。`;
     $("measurement-error").hidden = false;
   } finally {
     setFormDisabled(false);
@@ -232,10 +290,14 @@ $("pair-form").addEventListener("submit", (event) => {
   connect($("code").value);
 });
 $("measure-form").addEventListener("submit", runMeasurement);
+$("measure-form").elements.namedItem("band").addEventListener("change", (event) => refreshRouterSettings(event.target.value));
+$("test-channel").addEventListener("change", updateRepeatOption);
+$("test-width").addEventListener("change", updateRepeatOption);
 $("retry-save").addEventListener("click", () => {
   if (pendingResult && !running && !saving) save(pendingResult);
 });
 document.addEventListener("visibilitychange", () => {
   if (running && document.hidden) lostFocus = true;
 });
+restoreConditions();
 initialize();

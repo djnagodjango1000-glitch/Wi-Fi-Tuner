@@ -150,9 +150,18 @@ details p { margin-top: 10px; }
 .history-heading > a { flex-shrink: 0; }
 .comparators { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 13px; }
 .comparators label, .measure-form label, #pair-form > label { font-size: 13px; color: #c5d4e8; }
-input:not([type="radio"]), select { width: 100%; min-width: 0; min-height: 40px; padding: 7px 10px; border-radius: 7px; border: 1px solid #38506a; background: var(--field); color: var(--text); }
+input:not([type="radio"]):not([type="checkbox"]), select { width: 100%; min-width: 0; min-height: 40px; padding: 7px 10px; border-radius: 7px; border: 1px solid #38506a; background: var(--field); color: var(--text); }
 input::placeholder { color: #8296af; }
-.comparators select, .measure-form input:not([type="radio"]), .measure-form select { margin-top: 4px; }
+.comparators select, .measure-form input:not([type="radio"]):not([type="checkbox"]), .measure-form select { margin-top: 4px; }
+.recommend-controls { display: grid; grid-template-columns: minmax(165px, 1.5fr) repeat(2, minmax(112px, 1fr)); gap: 12px; }
+.recommend-controls label { color: #c5d4e8; font-size: 13px; }
+.recommend-controls select { margin-top: 4px; }
+.recommend-result { margin-top: 15px; padding: 13px 15px; border: 1px solid #37516a; border-radius: 9px; background: #0e1826; }
+.recommend-result.has-winner { border-color: #3b807b; background: #143438; }
+.recommend-result.has-winner h2 { color: var(--accent-bright); }
+.recommend-result p { margin-top: 4px; color: var(--muted); font-size: 13px; }
+.recommended-row { background: #143136; }
+.recommended-row td:first-child small { color: var(--accent-bright); }
 .comparison-tile { background: #0e1826; border: 1px solid #263b52; border-radius: 9px; padding: 11px; }
 .comparison-tile h3 { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; }
 .delta { font-size: 12px; color: var(--muted); }.delta.good { color: #83e9b7; }.delta.bad { color: #f4c78c; }
@@ -187,6 +196,11 @@ legend { font-size: 13px; color: #c5d4e8; margin-bottom: 5px; padding: 0; }
 .radio-row label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #38506a; background: var(--field); border-radius: 7px; padding: 7px; cursor: pointer; }
 .radio-row label:has(input:checked) { background: #143438; border-color: #397d7d; color: #b1f5ed; }
 input[type="radio"] { accent-color: var(--accent); }
+.router-settings { border: 1px solid var(--line); padding: 8px 10px 10px; border-radius: 8px; }
+.router-settings legend { padding-inline: 4px; }
+.router-settings p { margin-top: 7px; }
+.repeat-label { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
+.repeat-label input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
 .field-optional { color: var(--soft); font-size: 11px; margin-left: 4px; }
 .measure-note { font-size: 12px; }
 .progress-box { margin-top: 13px; }
@@ -237,7 +251,9 @@ progress { width: 100%; accent-color: var(--accent); }
   .history-heading { align-items: flex-start; flex-direction: column; }
   .history-heading .button { min-height: 35px; }
   .source-links { gap: 6px; }
-  .device-shell input:not([type="radio"]), .device-shell select { font-size: 16px; }
+  .device-shell input:not([type="radio"]):not([type="checkbox"]), .device-shell select { font-size: 16px; }
+  .recommend-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recommend-controls label:first-child { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }

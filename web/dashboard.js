@@ -1,6 +1,6 @@
 "use strict";
 
-const pages = { overview: "概要", measure: "端末測定", tune: "設定ガイド", history: "測定履歴" };
+const pages = { overview: "概要", measure: "端末測定", recommend: "おすすめ設定", tune: "設定ガイド", history: "測定履歴" };
 let rows = [];
 let historyLoaded = false;
 let lastDiagnosis;
@@ -22,7 +22,7 @@ function showPage() {
     }
   }
   window.scrollTo(0, 0);
-  if (page === "history" || page === "tune") refreshHistory();
+  if (page === "history" || page === "tune" || page === "recommend") refreshHistory();
 }
 
 function renderProfile(profile) {
@@ -112,8 +112,7 @@ function renderFinding() {
   } else {
     let suggestion;
     if (latest.replies < 9 || latest.latencyP95 - latest.latency >= 12) {
-      suggestion = latest.band === "2.4 GHz" ? "応答にばらつきが出ました。同じ場所で再測定し、続く場合は2.4 GHzの20 MHz幅を試します。"
-        : "応答にばらつきが出ました。同じ場所で再測定し、続く場合は設置位置や接続帯域を一つずつ試します。";
+      suggestion = "応答にばらつきが出ました。同じ場所で設定別に測り、「おすすめ設定」で比較できます。";
     } else if (latest.band === "不明") {
       suggestion = "接続帯域を確認して測り直すと、帯域別に比較できます。";
     } else {
@@ -124,7 +123,7 @@ function renderFinding() {
 }
 
 function samePlace(a, b) {
-  return a.device === b.device && a.place.normalize("NFKC").toLocaleLowerCase() === b.place.normalize("NFKC").toLocaleLowerCase();
+  return measurementScope(a) === measurementScope(b);
 }
 
 function fillOptions(select, options, previous) {
@@ -163,8 +162,13 @@ async function refreshHistory() {
     renderHistory();
     renderComparison();
     renderFinding();
+    updateRecommendation(records);
   } catch {
-    if (!historyLoaded) $("comparison-message").textContent = "履歴の取得に失敗しました。アプリが起動しているか確認してください。";
+    if (!historyLoaded) {
+      const message = "履歴の取得に失敗しました。アプリが起動しているか確認してください。";
+      $("comparison-message").textContent = message;
+      $("recommend-result-detail").textContent = message;
+    }
   } finally {
     refreshing = false;
   }
@@ -186,7 +190,7 @@ function renderHistory() {
     const tr = document.createElement("tr");
     tr.append(
       historyCell(moment.format(new Date(row.time)), row.stage === "before" ? "変更前" : "変更後"),
-      historyCell(row.device, row.place + " · " + row.band),
+      historyCell(row.device, row.place + " · " + recordedSettings(row)),
       historyCell(`${decimal.format(row.down)} / ${decimal.format(row.up)} Mbps`),
       historyCell(`${decimal.format(row.latency)} ms`, `95%値 ${decimal.format(row.latencyP95)} ms · ${row.replies}/9 応答`),
       historyCell(row.note || "—")
@@ -225,8 +229,12 @@ function renderComparison() {
     comparisonTile("応答時間", before.latency, after.latency, "ms")
   );
   charts.hidden = false;
-  notes.textContent = `変更前：${before.band}（${before.note || "メモなし"}） ／ 変更後：${after.band}（${after.note || "メモなし"}）`;
+  notes.textContent = `変更前：${recordedSettings(before)}（${before.note || "メモなし"}） ／ 変更後：${recordedSettings(after)}（${after.note || "メモなし"}）`;
   notes.hidden = false;
+}
+
+function recordedSettings(row) {
+  return row.channel || row.width ? wifiLabel(row) : row.band;
 }
 
 function chooseComparison() {

@@ -32,6 +32,15 @@
           <label>接続帯域<select name="band" required><option>不明</option><option>5 GHz</option><option>2.4 GHz</option></select></label>
         </div>
         <label>測定場所<input name="place" maxlength="30" placeholder="例：リビング" required></label>
+        <fieldset class="router-settings" id="router-settings" hidden>
+          <legend>ルーター設定 <span class="field-optional">おすすめ判定用</span></legend>
+          <div class="form-grid">
+            <label>チャネル<select name="channel" id="test-channel"><option value="">未記録</option></select></label>
+            <label>帯域幅<select name="width" id="test-width"><option value="">未記録</option></select></label>
+          </div>
+          <p class="muted measure-note">管理画面の設定値を選びます。「自動」の場合は「自動」を選びます。</p>
+          <label class="repeat-label" id="repeat-label" hidden><input id="repeat-measurements" type="checkbox" checked> この設定で3回続けて測る</label>
+        </fieldset>
         <fieldset><legend>測定区分</legend><div class="radio-row"><label><input type="radio" name="stage" value="before" checked>変更前</label><label><input type="radio" name="stage" value="after">変更後</label></div></fieldset>
         <label>設定メモ <span class="field-optional">任意</span><input name="note" maxlength="100" placeholder="例：36ch、80 MHz"></label>
         <p class="muted measure-note">この画面を開いたまま、端末を動かさずにお待ちください。</p>
