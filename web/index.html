@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b111b">
+  <title>Wi-Fi Tuner | Archer AX23V</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/common.js" defer></script>
+  <script src="/assets/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview"><span class="brand-symbol" aria-hidden="true"><i></i><b></b></span><span>Wi-Fi Tuner<small>ホームネットワーク</small></span></a>
+      <nav class="nav-links" aria-label="メイン">
+        <a href="#overview" data-view="overview" aria-current="page"><span class="nav-icon icon-grid" aria-hidden="true"></span>概要</a>
+        <a href="#measure" data-view="measure"><span class="nav-icon icon-wave" aria-hidden="true">↗</span>端末測定</a>
+        <a href="#tune" data-view="tune"><span class="nav-icon icon-sliders" aria-hidden="true"><i></i></span>設定ガイド</a>
+        <a href="#history" data-view="history"><span class="nav-icon icon-clock" aria-hidden="true"></span>測定履歴</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="side-router"><i aria-hidden="true"></i><div><strong>Archer AX23V</strong><small>TP-Link · JP / 1.0</small></div></div>
+        <span class="side-caption"><i></i><span id="sidebar-mode">ローカルで動作</span></span>
+      </div>
+    </aside>
+
+    <main class="workspace" id="main">
+      <header class="workspace-header">
+        <div class="breadcrumb">マイネットワーク <span aria-hidden="true">/</span> <strong id="page-label">概要</strong></div>
+        <span class="connection-pill" id="workspace-mode"><i aria-hidden="true"></i>接続情報を取得中</span>
+      </header>
+      <div class="notice demo-banner" id="demo-notice" hidden>
+        <p>プレビュー版のため、表示される診断・測定値はサンプルです。</p>
+        <a class="text-link" id="release-link" download hidden>Windows版をダウンロード <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="notice warning" id="data-warning" hidden>保存済みの履歴の一部を読み込めませんでした。表示できる記録はCSVで保存できます。</p>
+
+      <section id="overview" class="view" aria-labelledby="overview-title">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="overline"><i></i>TP-LINK ARCHER AX23V</div>
+            <h1 id="overview-title">自宅のWi-Fiを、<br><em>測って整える。</em></h1>
+            <p>有線PCで回線の状態を確認し、Pixel 6aとFire HD 10で設定変更の効果を比べます。</p>
+            <div class="button-row">
+              <button class="button primary" id="diagnose"><span aria-hidden="true">↻</span> 接続診断を実行</button>
+              <a class="button secondary" href="#measure">端末で測る <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="signal-art" aria-hidden="true">
+            <div class="signal-axis axis-h"></div><div class="signal-axis axis-v"></div>
+            <div class="orbit orbit-outer"></div><div class="orbit orbit-middle"></div><div class="orbit orbit-inner"></div>
+            <span class="orbit-node node-one"></span><span class="orbit-node node-two"></span><span class="orbit-node node-three"></span>
+            <div class="signal-core"><div class="wifi-glyph"><i></i><i></i><i></i><b></b></div></div>
+            <span class="band-chip upper"><i></i>5 GHz</span><span class="band-chip lower"><i></i>2.4 GHz</span>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><h2>接続ステータス</h2><p>PCからルーターと外部への到達性を確認</p></div>
+          <span class="section-meta" id="diagnostic-time" aria-live="polite">未診断</span>
+        </div>
+        <div class="metrics">
+          <article class="card metric">
+            <div class="metric-label"><span class="mini-icon" aria-hidden="true">⌁</span><h3>ルーター応答</h3></div>
+            <div class="metric-value" id="gateway-value">—</div><p id="gateway-detail">ゲートウェイへのPing</p>
+          </article>
+          <article class="card metric">
+            <div class="metric-label"><span class="mini-icon blue" aria-hidden="true">4</span><h3>IPv4 接続</h3></div>
+            <div class="metric-value" id="ipv4-value">—</div><p id="ipv4-detail">外部へのIPv4 HTTPS</p>
+          </article>
+          <article class="card metric">
+            <div class="metric-label"><span class="mini-icon violet" aria-hidden="true">6</span><h3>IPv6 接続</h3></div>
+            <div class="metric-value" id="ipv6-value">—</div><p id="ipv6-detail">外部へのIPv6 HTTPS</p>
+          </article>
+        </div>
+
+        <div class="overview-lower">
+          <article class="card panel">
+            <div class="panel-heading"><span class="mini-icon" aria-hidden="true">↗</span><div><h2>次のステップ</h2><p>測定をもとに設定を見直す</p></div></div>
+            <ol class="steps">
+              <li><span>1</span><div><strong>変更前の基準を測る</strong><p>普段使う場所で、端末の下り・上り・応答時間を記録。</p></div></li>
+              <li><span>2</span><div><strong>設定を一つ変える</strong><p>接続帯域やチャネル幅など、試す項目を一つ選びます。</p></div></li>
+              <li><span>3</span><div><strong>同じ条件で測り直す</strong><p>測定履歴で前後を並べて確認します。</p></div></li>
+            </ol>
+            <a class="text-link" href="#tune">設定ガイドを見る <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="card panel">
+            <div class="panel-heading"><span class="mini-icon blue" aria-hidden="true">▤</span><div><h2>ネットワーク環境</h2><p>今回の構成</p></div></div>
+            <dl class="profile-list">
+              <div><dt>インターネット回線</dt><dd>andline光</dd></div>
+              <div><dt>契約の接続方式</dt><dd>v6プラス（MAP-E）</dd></div>
+              <div><dt>診断PC</dt><dd id="pc-adapter">Windows 10・有線LAN</dd></div>
+              <div><dt>ルーターIP候補</dt><dd id="router-ip">—</dd></div>
+              <div><dt>測定端末</dt><dd>Pixel 6a / Fire HD 10</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section id="measure" class="view" aria-labelledby="measure-title" hidden>
+        <div class="page-heading"><div class="overline"><i></i>LAN内測定</div><h1 id="measure-title">端末でWi-Fiを測る</h1><p>Wi-Fi端末と有線PCの間で通信し、下り・上り・応答時間を測定します。</p></div>
+        <div class="measure-layout">
+          <article class="card panel">
+            <div class="panel-heading"><span class="mini-icon" aria-hidden="true">↗</span><div><h2>測定ページを開く</h2><p>Pixel 6a または Fire HD 10 第13世代</p></div></div>
+            <div id="pairing-info" hidden>
+              <div class="pair-layout">
+                <img class="qr" id="pair-qr" alt="端末測定ページへのQRコード" width="160" height="160" hidden>
+                <div class="pair-details">
+                  <label for="pair-address">測定ページのアドレス</label>
+                  <div class="copy-field"><input id="pair-address" readonly><button type="button" class="button quiet" id="copy-address">コピー</button></div>
+                  <span class="field-caption">手入力時の接続コード</span>
+                  <strong class="pair-code" id="pair-code"></strong>
+                  <span id="copy-status" class="muted" role="status"></span>
+                </div>
+              </div>
+              <a class="button primary" id="demo-device" href="/device#DEMO" hidden>端末測定を試す <span aria-hidden="true">↗</span></a>
+            </div>
+            <p class="muted" id="pair-unavailable">端末測定の準備状況を取得中です。</p>
+          </article>
+          <article class="card panel">
+            <div class="panel-heading"><span class="mini-icon blue" aria-hidden="true">⌁</span><div><h2>同じ条件で測る</h2><p>設定変更の前後を比較するために</p></div></div>
+            <ol class="steps">
+              <li><span>1</span><div><strong>自宅のWi-Fiに接続</strong><p>端末をPCと通信できる通常のSSIDにつなぎます。</p></div></li>
+              <li><span>2</span><div><strong>端末と場所を入力</strong><p>前後で同じ場所名を入力し、帯域と変更内容も記録します。</p></div></li>
+              <li><span>3</span><div><strong>履歴で確認</strong><p>測定が終わると結果がPCに保存されます。</p></div></li>
+            </ol>
+            <a class="text-link" href="#history">測定履歴へ <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+        <details class="card troubleshooting">
+          <summary>端末からページを開けないとき</summary>
+          <p>端末のブラウザのアドレス欄に <code>http://</code> から入力してください。ゲストWi-Fiや端末間通信の分離機能を使っている場合は、通常の自宅Wi-Fiに切り替えます。Windowsのファイアウォールで許可する場合は、自宅の接続をプライベートネットワークにし、Wi-Fi Tunerをプライベートネットワークのみに許可してください。PCのIPアドレスが変わった場合はアプリを再起動してください。</p>
+        </details>
+      </section>
+
+      <section id="tune" class="view" aria-labelledby="tune-title" hidden>
+        <div class="page-heading"><div class="overline"><i></i>ARCHER AX23V · JP V1</div><h1 id="tune-title">設定ガイド</h1><p>設定はTP-Linkの管理画面で変更し、ここで結果を確認します。</p></div>
+        <article class="card panel">
+          <div class="panel-heading"><span class="mini-icon" aria-hidden="true">⌁</span><div><h2>有線PCから設定を開く</h2><p>TP-Linkの管理画面でログインします。</p></div></div>
+          <div class="button-row compact">
+            <a class="button primary" href="http://tplinkwifi.net/" target="_blank" rel="noopener noreferrer">TP-Link管理画面 <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" id="gateway-link" target="_blank" rel="noopener noreferrer" hidden>既定ゲートウェイ <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="body-copy">変更前に「詳細設定 → システム → バックアップと復元」で設定を保存します。Wi-Fiを調整する間は、andline光のインターネット接続方式をv6プラスのまま維持します。</p>
+        </article>
+        <div class="section-heading"><div><h2>測定から確認すること</h2><p id="finding-text">端末測定をすると、最新の結果に応じた確認項目が表示されます。</p></div></div>
+        <div class="tune-grid">
+          <article class="card panel tune-card">
+            <span class="frequency">5 GHz</span><h3>近くの部屋で速度を確保する</h3>
+            <p>ルーターに近い場所では、5 GHzを試します。チャネルが自動で安定していればそのまま使い、途切れる場合は屋内でW52（36・40・44・48ch）を候補にして再測定します。80 MHzで混雑の影響が出るときは40 MHzも試せます。</p>
+          </article>
+          <article class="card panel tune-card">
+            <span class="frequency">2.4 GHz</span><h3>離れた部屋で安定性を比べる</h3>
+            <p>壁越しや離れた部屋では、2.4 GHzも測ります。応答が不安定なときは20 MHzを試し、必要に応じて1・6・11chを一つずつ比較します。</p>
+          </article>
+          <article class="card panel tune-card">
+            <span class="frequency">Smart Connect</span><h3>帯域を分けて測る</h3>
+            <p>接続先の帯域を固定したい場合は「詳細設定 → ワイヤレス → ワイヤレス設定」のSmart Connectをオフにします。2.4 GHzと5 GHzに別々のSSIDを付けると、端末で帯域を選べます。帯域幅・チャネルを変更する際も同じ画面を使います。</p>
+          </article>
+          <article class="card panel tune-card">
+            <span class="frequency">v6プラス</span><h3>回線とWi-Fiを切り分ける</h3>
+            <p>PC診断はIPv4・IPv6それぞれのHTTPS到達性を表示します。MAP-Eで接続中かどうかはルーターのインターネット状態で確認します。LAN内測定が安定していてもインターネットが遅い場合は、有線PCでも同じサービスへの接続を比べます。</p>
+          </article>
+        </div>
+        <div class="source-links">
+          <a href="https://www.tp-link.com/jp/document/92516/" target="_blank" rel="noopener noreferrer">TP-Link 公式ユーザーガイド（JP V1・英語PDF） ↗</a>
+          <a href="https://www.tp-link.com/jp/home-networking/wifi-router/archer-ax23v/" target="_blank" rel="noopener noreferrer">Archer AX23V 製品仕様 ↗</a>
+        </div>
+      </section>
+
+      <section id="history" class="view" aria-labelledby="history-title" hidden>
+        <div class="page-heading history-heading">
+          <div><div class="overline"><i></i>Wi-Fi測定結果</div><h1 id="history-title">測定履歴と比較</h1><p>同じ端末・測定場所の記録から、設定変更の効果を確認します。</p></div>
+          <a class="button secondary" href="/api/history.csv" download>CSVを保存 <span aria-hidden="true">↓</span></a>
+        </div>
+        <article class="card panel">
+          <div class="panel-heading"><span class="mini-icon" aria-hidden="true">↗</span><div><h2>変更前後を比較</h2><p>同じ端末・場所で「変更前」「変更後」を選択します。</p></div></div>
+          <div class="comparators">
+            <label>変更前<select id="before-record"><option value="">記録を選択</option></select></label>
+            <label>変更後<select id="after-record"><option value="">記録を選択</option></select></label>
+          </div>
+          <p id="comparison-message" class="muted" role="status">端末測定の結果を読み込み中です。</p>
+          <div id="comparison" class="comparison-grid" hidden></div>
+          <p class="muted" id="compare-settings" hidden></p>
+        </article>
+        <div class="section-heading"><div><h2>端末測定の記録</h2><p>応答時間はブラウザからPCへのHTTP往復時間です。</p></div><span class="section-meta" id="history-count"></span></div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th scope="col">日時・区分</th><th scope="col">端末・場所</th><th scope="col">下り / 上り</th><th scope="col">応答時間</th><th scope="col">設定メモ</th></tr></thead>
+            <tbody id="history-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer class="workspace-footer"><span>Wi-Fi Tuner</span><span>Archer AX23V · 家庭内ネットワーク診断</span></footer>
+    </main>
+  </div>
+</body>
+</html>

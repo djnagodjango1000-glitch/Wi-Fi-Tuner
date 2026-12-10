@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b111b">
+  <title>端末測定 | Wi-Fi Tuner</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/common.js" defer></script>
+  <script src="/assets/device.js" defer></script>
+</head>
+<body class="device-body">
+  <main class="device-shell">
+    <div class="brand device-brand"><span class="brand-symbol" aria-hidden="true"><i></i><b></b></span><span>Wi-Fi Tuner<small>ARCHER AX23V · 端末測定</small></span></div>
+    <p class="notice" id="device-demo" hidden>サンプルの測定結果が端末に表示されます。</p>
+    <header class="page-heading device-heading"><h1>Wi-Fiを測定</h1><p>この端末と有線PCの間の、下り・上り・応答時間を測ります。</p></header>
+    <section class="card panel" id="pair-card" aria-labelledby="pair-title">
+      <h2 id="pair-title">有線PCに接続</h2>
+      <p class="body-copy">PCの「端末測定」に表示された接続コードを入力してください。</p>
+      <form id="pair-form">
+        <label for="code">接続コード</label>
+        <input id="code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <button class="button primary full" id="connect-button" type="submit">接続する</button>
+      </form>
+      <p id="pair-status" class="muted" role="status"></p>
+    </section>
+    <section class="card panel" id="measurement-card" aria-labelledby="form-title" hidden>
+      <div class="panel-heading"><span class="mini-icon" aria-hidden="true">↗</span><div><h2 id="form-title">測定条件</h2><p>設定を変えた後も同じ場所名を使います。</p></div></div>
+      <form id="measure-form" class="measure-form">
+        <div class="form-grid">
+          <label>端末<select name="device" id="device-select" required><option value="">選択してください</option><option>Pixel 6a</option><option value="Fire HD 10">Fire HD 10 第13世代</option><option>その他</option></select></label>
+          <label>接続帯域<select name="band" required><option>不明</option><option>5 GHz</option><option>2.4 GHz</option></select></label>
+        </div>
+        <label>測定場所<input name="place" maxlength="30" placeholder="例：リビング" required></label>
+        <fieldset><legend>測定区分</legend><div class="radio-row"><label><input type="radio" name="stage" value="before" checked>変更前</label><label><input type="radio" name="stage" value="after">変更後</label></div></fieldset>
+        <label>設定メモ <span class="field-optional">任意</span><input name="note" maxlength="100" placeholder="例：36ch、80 MHz"></label>
+        <p class="muted measure-note">この画面を開いたまま、端末を動かさずにお待ちください。</p>
+        <button class="button primary full" id="start-button" type="submit"><span aria-hidden="true">↗</span> 測定を開始</button>
+      </form>
+      <div id="measurement-progress" class="progress-box" hidden>
+        <p id="progress-status" role="status"></p><progress id="progress-bar" max="100" value="0" aria-label="測定の進行状況"></progress>
+      </div>
+      <p class="notice warning" id="measurement-error" role="status" hidden></p>
+      <button class="button secondary full" id="retry-save" type="button" hidden>測定結果の保存を再試行</button>
+    </section>
+    <section class="card panel" id="result-card" aria-labelledby="result-title" hidden>
+      <div class="panel-heading"><span class="mini-icon" aria-hidden="true">✓</span><div><h2 id="result-title">測定結果</h2><p id="save-status" role="status"></p></div></div>
+      <dl id="device-result" class="device-result"></dl>
+      <p id="device-result-detail" class="muted"></p>
+    </section>
+    <a href="/#measure" id="back-to-demo" class="text-link" hidden>PCのプレビューに戻る <span aria-hidden="true">→</span></a>
+  </main>
+</body>
+</html>
