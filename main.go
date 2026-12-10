@@ -45,6 +45,7 @@ type application struct {
 	transfer chan struct{}
 	qr       []byte
 	release  string
+	adb      adbMeasurement
 }
 
 type profile struct {
@@ -203,6 +204,10 @@ func (a *application) routes(admin bool) http.Handler {
 		router.HandleFunc("GET /api/history.csv", a.exportHistory)
 		router.HandleFunc("GET /api/qr", a.getQR)
 		router.HandleFunc("POST /api/diagnose", a.runDiagnosis)
+		if !a.demo {
+			router.HandleFunc("GET /api/adb", a.getADBStatus)
+			router.HandleFunc("POST /api/adb", a.startADBMeasurement)
+		}
 	}
 	if a.demo && a.release != "" {
 		router.HandleFunc("GET "+releaseURL, func(w http.ResponseWriter, r *http.Request) {
@@ -231,6 +236,8 @@ func (a *application) routes(admin bool) http.Handler {
 		router.HandleFunc("GET /api/device/download", a.requireCode(a.limitTransfer(a.sendDownload)))
 		router.HandleFunc("POST /api/device/upload", a.requireCode(a.limitTransfer(a.receiveUpload)))
 		router.HandleFunc("POST /api/device/result", a.requireCode(a.saveResult))
+		router.HandleFunc("GET /api/device/adb/{id}", a.requireCode(a.getADBJob))
+		router.HandleFunc("POST /api/device/adb/{id}", a.requireCode(a.saveADBJob))
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")

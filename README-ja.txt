@@ -36,6 +36,20 @@ Windows Defender ファイアウォールで端末からの接続を許可する
 設定はTP-Linkの管理画面で変更します。以前の測定は履歴で確認できます。
 自動判定には、チャネルと帯域幅が記録された測定が各候補で3回以上必要です。
 
+■ Pixel 6aの測定をUSB（ADB）で開始
+1. Android SDK Platform-Toolsの公式Windows版を展開し、
+   platform-tools フォルダーを Wi-Fi-Tuner.exe と同じ場所に置きます。
+   https://developer.android.com/tools/releases/platform-tools?hl=ja
+2. PixelでUSBデバッグを有効にし、PCを許可します。Pixelのロックを解除し、
+   自宅のWi-Fiにつないだ状態で、データ通信対応のUSBケーブルを使います。
+3. PCの「端末測定」から「Pixel 6aをUSB接続して測定する」を開き、
+   測定場所と現在の設定を入力して「USBから3回測る」を押します。
+   終わるまでPixelのブラウザで測定ページを表示したままにしてください。
+
+設定画面の「20/40MHz」「20/40/80MHz」は帯域幅の「自動」に該当します。
+ADBはスマホを操作し、測定データはWi-Fiで有線PCに送ります。
+AX23Vのチャネルや帯域幅はTP-Linkの管理画面から変更します。
+
 ■ 測定の範囲
 端末測定は、端末から有線PCまでのLAN内のHTTP応答と、
 下り・上りスループットを測ります。ブラウザの処理やPC側のLAN速度も

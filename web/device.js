@@ -264,21 +264,64 @@ async function runMeasurement(event) {
   }
 }
 
+async function runADBMeasurement(id) {
+  const endpoint = "adb/" + id;
+  const progressBox = $("measurement-progress");
+  running = true;
+  lostFocus = false;
+  trialCount = 3;
+  setFormDisabled(true);
+  $("measure-form").hidden = true;
+  progressBox.hidden = false;
+  let accepted = false;
+  const postResults = (rows) => deviceRequest(endpoint, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rows),
+  });
+  try {
+    const settings = await deviceRequest(endpoint);
+    $("form-title").textContent = `USBから開始した測定 · ${settings.place}`;
+    const rows = [];
+    for (trial = 1; trial <= trialCount; trial++) {
+      checkVisibility();
+      setProgress("測定を準備中…", 0);
+      rows.push(await collectResult());
+      setProgress("測定が終わりました。", 100);
+      if (trial < trialCount) await sleep(900);
+    }
+    await postResults(rows);
+    accepted = true;
+    showResult(rows.at(-1));
+    $("save-status").textContent = "3回分をPCに送りました。Wi-Fiの接続確認と保存状況はPCで確認できます。";
+  } catch {
+    $("measurement-error").hidden = false;
+    $("measurement-error").textContent = "USBから開始した測定を続けられませんでした。PCの端末測定で状況を確認してください。";
+  } finally {
+    if (!accepted) {
+      try { await postResults([]); } catch {}
+    }
+    progressBox.hidden = true;
+    running = false;
+  }
+}
+
 async function initialize() {
   try {
     const mode = await request("/api/device-mode");
     demo = mode.demo;
     $("device-demo").hidden = !demo;
     $("back-to-demo").hidden = !demo;
+    const adbID = new URLSearchParams(location.search).get("adb");
     let input = location.hash.slice(1);
-    if (input) {
+    if (input || adbID) {
       history.replaceState(null, "", location.pathname);
-    } else {
+    }
+    if (!input) {
       try { input = sessionStorage.getItem("wifi-tuner-code"); } catch {}
     }
     if (input) {
       $("code").value = input;
       await connect(input);
+      if (!demo && code && /^[0-9a-f]{32}$/.test(adbID ?? "")) await runADBMeasurement(adbID);
     }
   } catch {
     showPairError("PCに接続できません。測定ページのアドレスを確認してください。");

@@ -20,6 +20,14 @@ TP-Link Archer AX23V（JP/1.0）向けの家庭内ネットワーク診断ツー
 
 設定はTP-Linkの管理画面で変更します。以前の測定履歴も引き続き閲覧できます。自動判定にはチャネルと帯域幅が記録された測定を使います。
 
+## Pixel 6aの測定をADBで開始
+
+1. Windows用のAndroid SDK Platform-Toolsを入れ、展開した `platform-tools` フォルダーを `Wi-Fi-Tuner.exe` と同じフォルダーに置きます。PATHからADBを起動できる場合は、そのADBも使えます。 [Android公式のダウンロード](https://developer.android.com/tools/releases/platform-tools?hl=ja)
+2. PixelのUSBデバッグを有効にし、データ通信に対応したUSBケーブルで有線PCにつなぎます。PixelでPCを許可し、ロックを解除して自宅のWi-Fiにつなぎます。
+3. PCの「端末測定」→「Pixel 6aをUSB接続して測定する」で、測定場所と現在の設定を入力し、「USBから3回測る」を押します。Pixelの既定のブラウザが開き、終了後はPCの「測定履歴」と「おすすめ設定」で結果を確認できます。
+
+USBはPixelの操作に使います。測定の通信はPixelのWi-Fi経由です。開始・終了時のWi-Fi接続を確認し、帯域やチャネルが変わった場合は再測定を案内します。AX23Vの設定はTP-Linkの管理画面から変更します。
+
 ## 測定範囲
 
 端末測定は端末と有線PCの間のLAN内通信です。PCの診断結果はそれぞれの通信方式で外部に到達できたかを示します。MAP-Eの接続状態はルーターの管理画面で確認してください。

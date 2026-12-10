@@ -33,6 +33,11 @@ function renderProfile(profile) {
     $("release-link").hidden = false;
   }
   $("data-warning").hidden = !profile.historyError;
+  $("adb-section").hidden = !deviceURL;
+  if (demo) {
+    $("adb-form").hidden = true;
+    $("adb-status").textContent = "Windows版では、USB接続したPixel 6aの測定をPCから開始できます。";
+  }
   $("sidebar-mode").textContent = demo ? "サンプル環境" : "ローカルで動作";
   $("workspace-mode").replaceChildren(element("i"), document.createTextNode(
     demo ? "プレビュー" : network.wired ? `有線LAN${network.link ? " · " + network.link : ""}` : network.ip ? "ネットワーク接続あり" : "LAN情報を取得できません"
@@ -277,6 +282,47 @@ async function copyAddress() {
   }
 }
 
+function updateADBSettingOptions() {
+  const options = wifiOptions[$("adb-band").value];
+  for (const [id, values, unit] of [["adb-channel", options.channels, " ch"], ["adb-width", options.widths, " MHz"]]) {
+    const select = $(id);
+    select.replaceChildren(new Option("選択してください", ""));
+    for (const value of values) select.add(new Option(settingLabel(value, unit), value));
+  }
+}
+
+async function refreshADBStatus() {
+  if (!$("adb-section").open || $("adb-section").hidden || $("adb-form").hidden) return;
+  try {
+    const status = await request("/api/adb");
+    $("adb-status").textContent = status.message;
+    $("adb-start").disabled = status.phase === "checking" || status.phase === "measuring";
+  } catch {
+    $("adb-status").textContent = "USB測定の状況を取得できません。";
+    $("adb-start").disabled = false;
+  }
+}
+
+$("adb-band").addEventListener("change", updateADBSettingOptions);
+$("adb-section").addEventListener("toggle", refreshADBStatus);
+$("adb-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const fields = Object.fromEntries(new FormData(event.target));
+  $("adb-start").disabled = true;
+  try {
+    await request("/api/adb", { method: "POST", headers: { "X-WiFi-Console": "1", "Content-Type": "application/json" }, body: JSON.stringify(fields) });
+    await refreshADBStatus();
+  } catch (error) {
+    if (error.status === 409) {
+      await refreshADBStatus();
+      return;
+    }
+    $("adb-status").textContent = "USB測定を開始できません。入力内容とPCの接続を確認してください。";
+    $("adb-start").disabled = false;
+  }
+});
+updateADBSettingOptions();
+
 window.addEventListener("hashchange", showPage);
 $("diagnose").addEventListener("click", () => diagnose());
 $("copy-address").addEventListener("click", copyAddress);
@@ -285,6 +331,7 @@ $("after-record").addEventListener("change", chooseComparison);
 showPage();
 refreshHistory();
 setInterval(() => { if (!document.hidden) refreshHistory(); }, 4_000);
+setInterval(() => { if (!document.hidden) refreshADBStatus(); }, 2_000);
 request("/api/profile").then((profile) => {
   renderProfile(profile);
   if (profile.demo) diagnose({ sample: true });
