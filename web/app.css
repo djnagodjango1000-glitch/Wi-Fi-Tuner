@@ -141,6 +141,10 @@ h3 { font-size: 15px; }
 .pair-code { color: var(--accent-bright); font-family: ui-monospace, Consolas, monospace; font-size: 17px; letter-spacing: .12em; }
 #pair-unavailable { margin-top: 16px; }
 .troubleshooting { margin-top: 14px; padding: 12px 17px; }
+.auto-tune { margin: 0 0 14px; }
+.auto-tune .button-row:has(> button:not([hidden])) { margin-top: 12px; }
+.auto-tune .measure-form { width: min(100%, 460px); }
+.auto-tune .repeat-label { margin-top: 0; }
 summary { cursor: pointer; font-weight: 680; }
 details p { margin-top: 10px; }
 .frequency { display: inline-block; padding: 3px 9px; border: 1px solid #3b5e74; border-radius: 6px; color: #9edce7; font-size: 11px; font-weight: 730; }

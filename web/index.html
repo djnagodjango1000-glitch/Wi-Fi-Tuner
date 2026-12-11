@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/assets/app.css">
   <script src="/assets/common.js" defer></script>
   <script src="/assets/recommendation.js" defer></script>
+  <script src="/assets/auto-tune.js" defer></script>
   <script src="/assets/dashboard.js" defer></script>
 </head>
 <body>
@@ -159,6 +160,28 @@
           <h1 id="recommend-title">おすすめ設定</h1>
           <p>同じ端末・場所で測った候補から、速度・応答時間・応答成功率を比べて選びます。</p>
         </div>
+        <details class="card troubleshooting auto-tune" id="auto-tune">
+          <summary>2.4 GHz帯域幅の自動チューニング</summary>
+          <p id="auto-tune-availability">Windowsの有線PCとUSB接続したPixel 6aで利用できます。</p>
+          <div id="auto-tune-controls" hidden>
+            <p>管理用ブラウザでログインし、「詳細設定 → ワイヤレス → ワイヤレス設定」を開きます。</p>
+            <div class="button-row compact">
+              <button class="button secondary" id="tune-open" type="button">管理用ブラウザを開く</button>
+              <button class="button secondary" id="tune-check" type="button" disabled>準備を確認</button>
+            </div>
+            <p id="auto-tune-status" class="body-copy" role="status"></p>
+            <p id="auto-tune-candidates" class="muted" hidden></p>
+            <form id="auto-tune-form" class="measure-form" hidden>
+              <label>測定場所<input name="place" placeholder="例：リビング" maxlength="30" required></label>
+              <label class="repeat-label"><input type="checkbox" name="approved" required> 候補の切り替えによるWi-Fiの一時切断を了承します</label>
+              <div><button class="button primary" id="tune-run" type="submit">測定して最適な幅を適用</button></div>
+            </form>
+            <div class="button-row compact">
+              <button class="button secondary" id="tune-stop" type="button" hidden>停止して元に戻す</button>
+              <button class="button secondary" id="tune-restore" type="button" hidden>元の幅に戻す</button>
+            </div>
+          </div>
+        </details>
         <article class="card panel">
           <div class="recommend-controls">
             <label>端末・場所<select id="recommend-scope"><option value="">測定記録を選択</option></select></label>

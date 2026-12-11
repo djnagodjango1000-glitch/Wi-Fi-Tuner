@@ -46,6 +46,7 @@ type application struct {
 	qr       []byte
 	release  string
 	adb      adbMeasurement
+	tuner    tuningController
 }
 
 type profile struct {
@@ -56,6 +57,7 @@ type profile struct {
 	Code         string      `json:"code"`
 	HistoryError bool        `json:"historyError"`
 	DownloadURL  string      `json:"downloadURL,omitempty"`
+	AutoTune     bool        `json:"autoTune"`
 }
 
 const releaseURL = "/download/Wi-Fi-Tuner-Windows-x64.zip"
@@ -199,6 +201,7 @@ func (a *application) routes(admin bool) http.Handler {
 		addPage("/{$}", "index.html", "text/html; charset=utf-8")
 		addPage("/assets/dashboard.js", "dashboard.js", "text/javascript; charset=utf-8")
 		addPage("/assets/recommendation.js", "recommendation.js", "text/javascript; charset=utf-8")
+		addPage("/assets/auto-tune.js", "auto-tune.js", "text/javascript; charset=utf-8")
 		router.HandleFunc("GET /api/profile", a.getProfile)
 		router.HandleFunc("GET /api/history", a.getHistory)
 		router.HandleFunc("GET /api/history.csv", a.exportHistory)
@@ -207,6 +210,8 @@ func (a *application) routes(admin bool) http.Handler {
 		if !a.demo {
 			router.HandleFunc("GET /api/adb", a.getADBStatus)
 			router.HandleFunc("POST /api/adb", a.startADBMeasurement)
+			router.HandleFunc("GET /api/tuning", a.getTuningStatus)
+			router.HandleFunc("POST /api/tuning/{action}", a.controlTuning)
 		}
 	}
 	if a.demo && a.release != "" {
@@ -298,7 +303,7 @@ func (a *application) getProfile(w http.ResponseWriter, r *http.Request) {
 		deviceURL = "http://" + a.device + "/device"
 		code = a.code
 	}
-	value := profile{Demo: a.demo, Network: a.network, DeviceURL: deviceURL, PairURL: a.pairURL(), Code: code, HistoryError: a.history.readError}
+	value := profile{Demo: a.demo, Network: a.network, DeviceURL: deviceURL, PairURL: a.pairURL(), Code: code, HistoryError: a.history.readError, AutoTune: a.tuningAvailable()}
 	if a.demo && a.release != "" {
 		value.DownloadURL = releaseURL
 	}

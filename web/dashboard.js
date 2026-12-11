@@ -26,6 +26,7 @@ function showPage() {
 }
 
 function renderProfile(profile) {
+  renderTuningAvailability(profile);
   const { network, demo, code, deviceURL, pairURL } = profile;
   $("demo-notice").hidden = !demo;
   if (demo && profile.downloadURL) {
